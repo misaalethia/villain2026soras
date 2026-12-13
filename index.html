@@ -56,7 +56,18 @@ nav a.active{background:var(--gold);color:var(--navy)}
 .credit{grid-column:3/5;display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-radius:999px;background:var(--blue);border:1px solid rgba(201,162,75,.5);font-size:13px}
 .dots3{display:flex;gap:6px}
 .dots3 i{width:10px;height:10px;border-radius:50%;background:#fff;display:block}
-/* Panel geser */
+/* Panel View More: bar kiri + kotak putih kanan */
+.more2{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{flex:1;min-height:70px;display:flex;align-items:center;gap:12px;padding:10px 20px;border-radius:999px;background:var(--silver);color:var(--navy);text-decoration:none;font-weight:600;font-size:14px;border:1px solid rgba(201,162,75,.6);transition:transform .2s}
+.bar:hover{transform:translateY(-3px)}
+.bar i{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;flex:none}
+.bar b{margin-left:auto;color:var(--blue)}
+.note{background:var(--silver);color:var(--navy);border-radius:24px;padding:28px;min-height:360px;display:flow-root}
+.note h3{color:var(--blue);margin-bottom:8px;font-size:22px}
+.note p{font-size:14px;line-height:1.7;margin-bottom:10px}
+.note img{float:right;width:40%;margin:0 0 12px 18px;border-radius:16px}
+  /* Panel geser */
 .pager{grid-column:1/5;overflow:hidden;transition:height .5s ease}
 .track{display:flex;align-items:flex-start;transition:transform .5s ease}
 .panel{flex:0 0 100%;width:100%;min-width:0;padding:6px 0}
@@ -67,6 +78,8 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
   .grid{grid-template-columns:repeat(2,1fr)}
  .hero,.about,.social,.credit{grid-column:1/3}
  .pager{grid-column:1/3}
+    .more2{grid-template-columns:1fr}
+  .note img{float:none;width:100%;margin:0 0 12px}
   .slide{padding-left:24px}
   .dots{left:24px}
   .slide .text{max-width:60%}
@@ -153,7 +166,6 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
       <a class="bar" href="https://link-1.com" target="_blank"><i>★</i>Judul Bar 1<b>→</b></a>
       <a class="bar" href="https://link-2.com" target="_blank"><i>★</i>Judul Bar 2<b>→</b></a>
       <a class="bar" href="https://link-3.com" target="_blank"><i>★</i>Judul Bar 3<b>→</b></a>
-      <a class="bar" href="https://link-4.com" target="_blank"><i>★</i>Judul Bar 4<b>→</b></a>
     </div>
 
     <div class="note">
