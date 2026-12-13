@@ -1,12 +1,117 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Web Pertamaku</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Karakterku</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#10131f;--blue:#2b3fa8;--gold:#c9a24b;--lav:#a58fd6;--ice:#cfe8f5;--silver:#eef0f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:linear-gradient(160deg,#10131f 0%,#1b2352 60%,#2b3fa8 100%);min-height:100vh;color:var(--silver);padding:24px}
+.wrap{max-width:1000px;margin:auto}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{font-weight:700;color:var(--gold)}
+nav a{color:var(--silver);text-decoration:none;font-size:14px;padding:6px 14px;border-radius:8px;margin-left:6px}
+nav a.active{background:var(--gold);color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{border-radius:24px;padding:24px;position:relative;overflow:hidden}
+
+/* Kartu besar paling atas */
+.hero{grid-column:1/5;min-height:320px;display:flex;align-items:center;background:linear-gradient(120deg,#1b2352,#2b3fa8);border:1px solid rgba(201,162,75,.5)}
+.hero .text{max-width:55%;position:relative;z-index:2}
+.hero small{color:var(--gold);letter-spacing:2px}
+.hero h1{font-size:44px;line-height:1.1;margin:8px 0 12px}
+.hero p{opacity:.85;font-size:14px}
+.hero img{position:absolute;right:10px;bottom:0;height:112%;object-fit:contain}
+
+/* Kartu About */
+.about{grid-column:1/3;background:var(--silver);color:var(--navy)}
+.about h2{color:var(--blue);margin-bottom:8px}
+.about p{font-size:14px;line-height:1.6}
+
+/* Kartu gambar */
+.pic{padding:0;min-height:230px;background:#1b2352}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:top;position:absolute;inset:0}
+.pic span{position:absolute;bottom:0;left:0;right:0;padding:30px 12px 12px;text-align:center;font-weight:600;background:linear-gradient(transparent,rgba(16,19,31,.9))}
+
+/* Kartu tanggal dan jam */
+.date{background:var(--blue);text-align:center}
+.date .num{font-size:56px;font-weight:700;line-height:1}
+.time{background:var(--silver);color:var(--navy);text-align:center}
+.time .jam{font-size:36px;font-weight:700;color:var(--blue)}
+
+/* Tombol dan footer */
+.more{background:var(--gold);color:var(--navy);font-size:24px;font-weight:700;display:flex;align-items:flex-end}
+.foot{grid-column:1/5;padding:14px 24px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,75,.4);font-size:13px;text-align:center}
+
+/* Tampilan HP */
+@media(max-width:700px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .hero,.about,.foot{grid-column:1/3}
+  .hero .text{max-width:60%}
+  .hero h1{font-size:28px}
+}
+</style>
 </head>
 <body>
-  <h1>Hi, Gawr Gura!</h1>
-  <p>Ini halaman web pertamaku. 😊</p>
+<div class="wrap">
+
+  <nav>
+    <div class="brand">★ Web Karakterku</div>
+    <div><a class="active" href="#">Home</a><a href="#">About</a><a href="#">Gallery</a></div>
+  </nav>
+
+  <div class="grid">
+
+    <div class="card hero">
+      <div class="text">
+        <small>NAMA KARAKTER</small>
+        <h1>Hi, Selamat Datang!</h1>
+        <p>Ini web kecilku. Di sini kamu bisa lihat info dan koleksi gambar karakter favoritku.</p>
+      </div>
+      <img src="karakter.png" alt="Karakter">
+    </div>
+
+    <div class="card about">
+      <h2>About</h2>
+      <p>Tulis di sini perkenalan singkat tentang karakter favoritmu. Kamu bisa ganti teks ini kapan saja.</p>
+    </div>
+
+    <div class="card pic"><img src="karakter.png" alt=""><span>Ver 1</span></div>
+    <div class="card pic"><img src="karakter.png" alt=""><span>Ver 2</span></div>
+
+    <div class="card date">
+      <div class="num" id="tgl">1</div>
+      <div id="bln">Bulan</div>
+      <div style="font-size:28px;margin-top:6px">🎂</div>
+    </div>
+
+    <div class="card time">
+      <div class="jam" id="jam">00:00</div>
+      <div id="hari">Hari</div>
+      <b id="thn">2026</b>
+    </div>
+
+    <div class="card pic"><img src="karakter.png" alt=""><span>Mini</span></div>
+    <div class="card more">Lihat Lainnya →</div>
+
+    <div class="foot">Dibuat oleh namamu · Gambar karakter: kredit pembuat aslinya</div>
+
+  </div>
+</div>
+
+<script>
+function tick(){
+  const d = new Date();
+  document.getElementById('jam').textContent = d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+  document.getElementById('tgl').textContent = d.getDate();
+  document.getElementById('bln').textContent = d.toLocaleDateString('id-ID',{month:'long'});
+  document.getElementById('hari').textContent = d.toLocaleDateString('id-ID',{weekday:'long'});
+  document.getElementById('thn').textContent = d.getFullYear();
+}
+tick();
+setInterval(tick,1000);
+</script>
 </body>
 </html>
