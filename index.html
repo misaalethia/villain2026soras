@@ -56,11 +56,17 @@ nav a.active{background:var(--gold);color:var(--navy)}
 .credit{grid-column:3/5;display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-radius:999px;background:var(--blue);border:1px solid rgba(201,162,75,.5);font-size:13px}
 .dots3{display:flex;gap:6px}
 .dots3 i{width:10px;height:10px;border-radius:50%;background:#fff;display:block}
-
+/* Panel geser */
+.pager{grid-column:1/5;overflow:hidden;transition:height .5s ease}
+.track{display:flex;align-items:flex-start;transition:transform .5s ease}
+.panel{min-width:100%;flex:none;padding:6px 0}
+button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:100%}
+.back{margin-bottom:14px;background:var(--gold);color:var(--navy);border:0;border-radius:999px;padding:8px 18px;font-family:inherit;font-weight:600;cursor:pointer}
 /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
  .hero,.about,.social,.credit{grid-column:1/3}
+ .pager{grid-column:1/3}
   .slide{padding-left:24px}
   .dots{left:24px}
   .slide .text{max-width:60%}
@@ -114,7 +120,7 @@ nav a.active{background:var(--gold);color:var(--navy)}
         <button></button>
       </div>
     </div>
-
+<div class="pager"><div class="track"><div class="panel"><div class="grid">
     <div class="card about">
       <h2>About</h2>
       <p>Tulis di sini perkenalan singkat tentang karakter favoritmu. Kamu bisa ganti teks ini kapan saja.</p>
@@ -136,8 +142,30 @@ nav a.active{background:var(--gold);color:var(--navy)}
     </div>
 
    <a class="card pic" href="https://alamat-link-mini.com" target="_blank"><img src="sorasfokus2.png" alt=""><span>All about War</span></a>
-    <a class="card more" href="https://alamat-link.com" target="_blank">View More →</a>
+ <button class="card more" id="goMore" type="button">View More →</button>
+</div></div>
 
+<div class="panel">
+  <button class="back" id="goBack" type="button">← Kembali</button>
+
+  <div class="more2">
+    <div class="bars">
+      <a class="bar" href="https://link-1.com" target="_blank"><i>★</i>Judul Bar 1<b>→</b></a>
+      <a class="bar" href="https://link-2.com" target="_blank"><i>★</i>Judul Bar 2<b>→</b></a>
+      <a class="bar" href="https://link-3.com" target="_blank"><i>★</i>Judul Bar 3<b>→</b></a>
+      <a class="bar" href="https://link-4.com" target="_blank"><i>★</i>Judul Bar 4<b>→</b></a>
+    </div>
+
+    <div class="note">
+      <img src="foto-teks.png" alt="">
+      <h3>Judul Tulisan</h3>
+      <p>Tulis teksmu di sini.</p>
+      <p>Paragraf kedua tinggal tambah tag p lagi.</p>
+    </div>
+  </div>
+</div>
+
+</div></div>
     <div class="social">
   <a href="https://www.facebook.com/share/1ARAsekXdN/" target="_blank" aria-label="Facebook"><img src="https://cdn.simpleicons.org/facebook/2b3fa8" alt="Facebook"></a>
   <a href="https://www.instagram.com/villain_gamingid?lqvp=MTJmMTZxYXAzbXZqZA%3D%3D" target="_blank" aria-label="Instagram"><img src="https://cdn.simpleicons.org/instagram/2b3fa8" alt="Instagram"></a>
@@ -186,6 +214,31 @@ function tick(){
 }
 tick();
 setInterval(tick,1000);
+/* Panel geser */
+const pager = document.querySelector('.pager');
+const track = document.querySelector('.track');
+const panels = document.querySelectorAll('.panel');
+let cur = 0;
+
+function fit(){ pager.style.height = panels[cur].offsetHeight + 'px'; }
+function go(n){
+  cur = n;
+  track.style.transform = 'translateX(-' + (n * 100) + '%)';
+  fit();
+}
+document.getElementById('goMore').addEventListener('click', () => go(1));
+document.getElementById('goBack').addEventListener('click', () => go(0));
+window.addEventListener('load', fit);
+window.addEventListener('resize', fit);
+
+/* Geser pakai jari di HP */
+let startX = 0;
+pager.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
+pager.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - startX;
+  if (dx < -60) go(1);
+  if (dx > 60) go(0);
+});
 </script>
 </body>
 </html>
