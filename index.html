@@ -326,5 +326,23 @@ if (pager) {
   });
 }
 </script>
+  <script>
+(function(){
+  function set(id, v){
+    var el = document.getElementById(id);
+    if (el) el.textContent = v;
+  }
+  function update(){
+    var d = new Date();
+    set('jam', d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':'));
+    set('tgl', d.getDate());
+    set('bln', d.toLocaleDateString('id-ID',{month:'long'}));
+    set('thn', d.getFullYear());
+    set('hari', d.toLocaleDateString('id-ID',{weekday:'long'}));
+  }
+  update();
+  setInterval(update, 1000);
+})();
+</script>
 </body>
 </html>
