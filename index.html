@@ -146,17 +146,18 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
     <a class="card pic" href="https://docs.google.com/document/d/1spnSIGQA_g63wkixYPUZicVP36nUoLcIe0mdbioPIk4/edit?tab=t.0" target="_blank"><img src="sorascool2.png" alt=""><span>Rules & Guidelines</span></a>
     <a class="card pic" href="https://script.google.com/macros/s/AKfycbyMQC6qAYycr_Bx3rKNDW0iZ01AQAFrBHHj9KcE1phnxg4A0OeGjG9BcNgylaQyPpGO/exec" target="_blank"><img src="sorassarung2.png" alt=""><span>VILLAIN Point</span></a>
 
-    <div class="card date">
-      <div class="num" id="tgl">1</div>
-      <div id="bln">Bulan</div>
-      <div style="font-size:28px;margin-top:6px">🎂</div>
-    </div>
+   <a class="card pic show" href="https://link-tujuan.com" target="_blank">
+  <img class="on" src="kambulkey.png" alt="">
+  <img src="sasya.png" alt="">
+  <img src="nola.png" alt="">
+  <span>Teks Kotak</span>
+</a>
 
-    <div class="card time">
-      <div class="jam" id="jam">00:00</div>
-      <div id="hari">Hari</div>
-      <b id="thn">2026</b>
-    </div>
+<div class="card time">
+  <div class="jam" id="jam">00:00</div>
+  <div class="tgl"><span id="tgl">1</span> <span id="bln">Bulan</span> <span id="thn">2026</span></div>
+  <div id="hari">Hari</div>
+</div>
 
    <a class="card pic" href="https://alamat-link-mini.com" target="_blank"><img src="sorasfokus2.png" alt=""><span>All about War</span></a>
  <button class="card more" id="goMore" type="button">View More →</button>
@@ -231,7 +232,12 @@ function tick(){
 }
 tick();
 setInterval(tick,1000);
-/* Panel geser */
+/* Kartu foto bergantian + kotak jam */
+.show img{opacity:0;transition:opacity 1s ease}
+.show img.on{opacity:1}
+.time{display:flex;flex-direction:column;justify-content:center}
+.time .tgl{font-size:20px;font-weight:600;margin:6px 0 2px}
+  /* Panel geser */
 const pager = document.querySelector('.pager');
 const track = document.querySelector('.track');
 const panels = document.querySelectorAll('.panel');
@@ -256,6 +262,14 @@ pager.addEventListener('touchend', e => {
   if (dx < -60) go(1);
   if (dx > 60) go(0);
 });
+/* Foto bergantian */
+const fotos = document.querySelectorAll('.show img');
+let f = 0;
+setInterval(() => {
+  fotos[f].classList.remove('on');
+  f = (f + 1) % fotos.length;
+  fotos[f].classList.add('on');
+}, 3000);
 </script>
 </body>
 </html>
