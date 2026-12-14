@@ -219,17 +219,7 @@ dots.forEach((d,k) => d.addEventListener('click', () => {
 show(0);
 start();
 
-/* Jam dan tanggal */
-function tick(){
-  const d = new Date();
-  document.getElementById('jam').textContent = d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
-  document.getElementById('tgl').textContent = d.getDate();
-  document.getElementById('bln').textContent = d.toLocaleDateString('id-ID',{month:'long'});
-  document.getElementById('hari').textContent = d.toLocaleDateString('id-ID',{weekday:'long'});
-  document.getElementById('thn').textContent = d.getFullYear();
-}
-tick();
-setInterval(tick,1000);
+
 /* Kartu foto bergantian + kotak jam */
 .show img{opacity:0;animation:fade 9s infinite}
 .show img:nth-child(1){animation-delay:0s}
