@@ -262,14 +262,19 @@ pager.addEventListener('touchend', e => {
   if (dx < -60) go(1);
   if (dx > 60) go(0);
 });
-/* Foto bergantian */
-const fotos = document.querySelectorAll('.show img');
-let f = 0;
-setInterval(() => {
-  fotos[f].classList.remove('on');
-  f = (f + 1) % fotos.length;
-  fotos[f].classList.add('on');
-}, 3000);
+
+</script>
+  <script>
+(function(){
+  const fotos = document.querySelectorAll('.show img');
+  if (fotos.length < 2) return;
+  let f = 0;
+  setInterval(function(){
+    fotos[f].classList.remove('on');
+    f = (f + 1) % fotos.length;
+    fotos[f].classList.add('on');
+  }, 3000);
+})();
 </script>
 </body>
 </html>
