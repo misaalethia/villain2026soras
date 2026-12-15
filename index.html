@@ -82,7 +82,12 @@ nav a.active{background:var(--gold);color:var(--navy)}
 .panel{flex:0 0 100%;width:100%;min-width:0;padding:6px 0}
 button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:100%}
 .back{margin-bottom:14px;background:var(--gold);color:var(--navy);border:0;border-radius:999px;padding:8px 18px;font-family:inherit;font-weight:600;cursor:pointer}
-
+/* Pemutar musik YouTube */
+.music{position:fixed;right:18px;bottom:18px;z-index:50}
+.music-toggle{width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,162,75,.7);background:var(--blue);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.music-box{position:absolute;right:0;bottom:64px;width:320px;max-width:calc(100vw - 36px);background:var(--silver);border-radius:20px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s}
+.music.open .music-box{visibility:visible;opacity:1;pointer-events:auto}
+.music-box iframe{width:100%;height:200px;border:0;border-radius:12px;display:block}
 /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
@@ -308,6 +313,18 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
   update();
   setInterval(update, 1000);
 })();
+</script>
+  <div class="music" id="music">
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="Musik">♪</button>
+  <div class="music-box">
+    <iframe src="https://www.youtube.com/embed/videoseries?list=PLDzOg4j2eh2M" title="Playlist" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+document.getElementById('musicToggle').addEventListener('click', function(){
+  document.getElementById('music').classList.toggle('open');
+});
 </script>
 </body>
 </html>
