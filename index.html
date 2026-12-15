@@ -82,12 +82,19 @@ nav a.active{background:var(--gold);color:var(--navy)}
 .panel{flex:0 0 100%;width:100%;min-width:0;padding:6px 0}
 button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:100%}
 .back{margin-bottom:14px;background:var(--gold);color:var(--navy);border:0;border-radius:999px;padding:8px 18px;font-family:inherit;font-weight:600;cursor:pointer}
-/* Pemutar musik YouTube */
+/* Pemutar musik */
 .music{position:fixed;right:18px;bottom:18px;z-index:50}
 .music-toggle{width:52px;height:52px;border-radius:50%;border:1px solid rgba(201,162,75,.7);background:var(--blue);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.music-box{position:absolute;right:0;bottom:64px;width:320px;max-width:calc(100vw - 36px);background:var(--silver);border-radius:20px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s}
-.music.open .music-box{visibility:visible;opacity:1;pointer-events:auto}
-.music-box iframe{width:100%;height:200px;border:0;border-radius:12px;display:block}
+.music-box{display:none;position:absolute;right:0;bottom:64px;width:270px;max-width:calc(100vw - 36px);background:var(--silver);color:var(--navy);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.music.open .music-box{display:block}
+.music-title{font-weight:600;font-size:14px;text-align:center;margin-bottom:10px}
+.music-ctrl{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
+.music-ctrl button{width:40px;height:40px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:16px;cursor:pointer}
+#mBar{width:100%;accent-color:var(--blue)}
+.music-list{list-style:none;margin-top:10px;max-height:150px;overflow:auto}
+.music-list li{padding:8px 10px;border-radius:10px;font-size:13px;cursor:pointer}
+.music-list li:hover{background:rgba(43,63,168,.12)}
+.music-list li.now{background:var(--blue);color:#fff}
 /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
@@ -317,9 +324,85 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
   <div class="music" id="music">
   <button class="music-toggle" id="musicToggle" type="button" aria-label="Musik">♪</button>
   <div class="music-box">
-    <iframe src="https://www.youtube.com/embed/videoseries?list=PLDzOg4j2eh2M" title="Playlist" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="music-title" id="musicTitle">Judul Lagu</div>
+    <div class="music-ctrl">
+      <button type="button" id="mPrev" aria-label="Sebelumnya">⏮</button>
+      <button type="button" id="mPlay" aria-label="Putar">▶</button>
+      <button type="button" id="mNext" aria-label="Berikutnya">⏭</button>
+    </div>
+    <input type="range" id="mBar" min="0" max="100" value="0">
+    <ul class="music-list" id="musicList"></ul>
   </div>
 </div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+/* Pemutar musik */
+(function(){
+  var lagu = [
+    {judul:'Nod Krai', file:'Nodkrai.mp3'},
+    {judul:'Tameless Territory', file:'tamelessterritory.mp3'},
+    {judul:'I Really Want to Stay at Your House', file:'IRWTSAYH.mp3'}
+  ];
+
+  var audio = document.getElementById('audio');
+  var wrap = document.getElementById('music');
+  var title = document.getElementById('musicTitle');
+  var list = document.getElementById('musicList');
+  var bar = document.getElementById('mBar');
+  var play = document.getElementById('mPlay');
+  if (!audio || !wrap || !lagu.length) return;
+  var cur = 0;
+
+  function mark(){
+    for (var n = 0; n < list.children.length; n++){
+      list.children[n].classList.toggle('now', n === cur);
+    }
+  }
+  function load(k){
+    cur = k;
+    audio.src = lagu[k].file;
+    title.textContent = lagu[k].judul;
+    mark();
+  }
+  function playNow(){
+    var p = audio.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+
+  lagu.forEach(function(l,k){
+    var li = document.createElement('li');
+    li.textContent = (k+1) + '. ' + l.judul;
+    li.addEventListener('click', function(){ load(k); playNow(); });
+    list.appendChild(li);
+  });
+
+  document.getElementById('musicToggle').addEventListener('click', function(){
+    wrap.classList.toggle('open');
+  });
+  play.addEventListener('click', function(){
+    if (audio.paused) playNow(); else audio.pause();
+  });
+  document.getElementById('mNext').addEventListener('click', function(){
+    load((cur + 1) % lagu.length); playNow();
+  });
+  document.getElementById('mPrev').addEventListener('click', function(){
+    load((cur - 1 + lagu.length) % lagu.length); playNow();
+  });
+
+  audio.addEventListener('play', function(){ play.textContent = '⏸'; });
+  audio.addEventListener('pause', function(){ play.textContent = '▶'; });
+  audio.addEventListener('ended', function(){ load((cur + 1) % lagu.length); playNow(); });
+  audio.addEventListener('timeupdate', function(){
+    if (audio.duration) bar.value = (audio.currentTime / audio.duration) * 100;
+  });
+  bar.addEventListener('input', function(){
+    if (audio.duration) audio.currentTime = (bar.value / 100) * audio.duration;
+  });
+
+  load(0);
+})();
+</script>
 
 <script>
 document.getElementById('musicToggle').addEventListener('click', function(){
