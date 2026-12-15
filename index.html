@@ -404,6 +404,22 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
   });
 
   load(0);
+    function tryAutoplay(){
+    var p = audio.play();
+    if (p && p.catch){
+      p.catch(function(){
+        var evs = ['click','touchend','keydown'];
+        var go = function(){
+          playNow();
+          evs.forEach(function(ev){ document.removeEventListener(ev, go); });
+        };
+        evs.forEach(function(ev){ document.addEventListener(ev, go); });
+      });
+    }
+  }
+
+  load(Math.floor(Math.random() * lagu.length));
+  tryAutoplay();
 })();
 </script>
 </body>
