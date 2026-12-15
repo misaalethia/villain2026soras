@@ -99,19 +99,18 @@ button.more{border:0;font-family:inherit;cursor:pointer;text-align:left;width:10
 /* Background kabut */
 body{position:relative}
 .wrap{position:relative;z-index:1}
-.smoke{position:absolute;left:0;right:0;bottom:0;height:50%;overflow:hidden;pointer-events:none;z-index:0;background:linear-gradient(to bottom,rgba(43,63,168,0) 0%,rgba(110,130,215,.55) 40%,#e9edff 85%,#fff 100%)}
-.smoke i{position:absolute;bottom:-60px;width:60vw;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(30px);opacity:.7;animation:drift 20s ease-in-out infinite alternate}
-.smoke i:nth-child(1){left:-10vw;animation-duration:22s}
-.smoke i:nth-child(2){left:25vw;bottom:-20px;animation-duration:26s;animation-delay:-6s}
-.smoke i:nth-child(3){left:55vw;animation-duration:18s;animation-delay:-3s}
-.smoke i:nth-child(4){left:10vw;bottom:90px;width:50vw;animation-duration:30s;animation-delay:-10s}
+.smoke{position:absolute;left:0;right:0;bottom:0;height:50%;overflow:hidden;pointer-events:none;z-index:0;background:linear-gradient(to bottom,rgba(43,63,168,0) 0%,rgba(90,110,205,.45) 35%,#a9b8f0 70%,#cdd8fb 100%)}
+.smoke i{position:absolute;width:80vw;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0));filter:blur(24px);animation:drift 16s ease-in-out infinite alternate}
+.smoke i:nth-child(1){left:-25vw;bottom:-6%;animation-duration:18s}
+.smoke i:nth-child(2){left:20vw;bottom:12%;animation-duration:22s;animation-delay:-7s}
+.smoke i:nth-child(3){left:-5vw;bottom:30%;animation-duration:26s;animation-delay:-12s;opacity:.7}
+.smoke i:nth-child(4){left:35vw;bottom:48%;animation-duration:20s;animation-delay:-4s;opacity:.55}
 @keyframes drift{
-  0%{transform:translate(-8vw,0) scale(1)}
-  50%{transform:translate(6vw,-30px) scale(1.15);opacity:.9}
-  100%{transform:translate(14vw,10px) scale(1)}
+  0%{transform:translate(-12vw,10px) scale(1)}
+  50%{transform:translate(8vw,-40px) scale(1.2)}
+  100%{transform:translate(22vw,15px) scale(1.05)}
 }
 .social{box-shadow:0 4px 14px rgba(16,19,31,.25)}
-@media(prefers-reduced-motion:reduce){.smoke i{animation:none}}
   /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
