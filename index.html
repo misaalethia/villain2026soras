@@ -123,6 +123,29 @@ body{position:relative}
 .music-ctrl .heart.on{color:#e0245e}
 .music-mode{width:100%;margin:10px 0 0;border:1px solid rgba(43,63,168,.35);background:transparent;color:var(--navy);border-radius:999px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .music-mode.on{background:var(--blue);color:#fff}
+ /* Kotak tanya AI */
+.ask{position:relative;z-index:5;display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 6px 6px 18px;border-radius:999px;background:var(--silver);border:1px solid rgba(201,162,75,.6);box-shadow:0 4px 14px rgba(16,19,31,.25)}
+.ask input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14px;color:var(--navy)}
+.ask input::placeholder{color:rgba(16,19,31,.5)}
+.ask button{border:0;cursor:pointer;font-family:inherit}
+.ask-send{width:36px;height:36px;border-radius:50%;background:transparent;color:var(--blue);font-size:18px}
+.ask .ask-ai{width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:var(--blue);border:2px solid var(--gold);flex:none}
+.ask-ai img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Jendela AI chat */
+.chat{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,24,.65)}
+.chat.open{display:flex}
+.chat-win{width:min(520px,100%);height:min(560px,85vh);display:flex;flex-direction:column;background:var(--silver);color:var(--navy);border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--blue);color:#fff;font-weight:600}
+.chat-head button{border:0;background:none;color:#fff;font-size:20px;cursor:pointer}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid rgba(43,63,168,.15);border-bottom-left-radius:4px}
+.msg.wait{opacity:.6;font-style:italic}
+.chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(43,63,168,.15);background:#fff}
+.chat-in input{flex:1;min-width:0;border:1px solid rgba(43,63,168,.3);border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;outline:0}
+.chat-in button{border:0;border-radius:999px;background:var(--blue);color:#fff;padding:0 18px;font-family:inherit;font-weight:600;cursor:pointer}
   /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
@@ -154,6 +177,11 @@ body{position:relative}
       <a href="https://link-gallery.com" target="_blank">Shop</a>
     </div>
   </nav>
+  <div class="ask">
+  <input id="askInput" type="text" placeholder="Tanya sesuatu ke AI VILLAIN..." autocomplete="off">
+  <button class="ask-send" id="askSend" type="button" aria-label="Kirim">➤</button>
+  <button class="ask-ai" id="askAi" type="button" aria-label="Buka AI chat"><img src="ai.png" alt="AI"></button>
+</div>
 
   <div class="grid">
 
@@ -524,6 +552,95 @@ body{position:relative}
   tryAutoplay();
 })();
 </script>
+</script>
+  <div class="chat" id="chat">
+  <div class="chat-win">
+    <div class="chat-head"><span>AI VILLAIN</span><button type="button" id="chatClose" aria-label="Tutup">✕</button></div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-in">
+      <input id="chatInput" type="text" placeholder="Tulis pertanyaanmu..." autocomplete="off">
+      <button type="button" id="chatSend">Kirim</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* AI chat */
+(function(){
+  var API = 'https://script.google.com/macros/s/AKfycbyhEyQzf9tCYkIjTJJ9KdhVmsEhrUkVya2a5cSIPzZ4dWqcohaMpRPqd2BAD8qY9dJZdw/exec';
+  var PARAM = 'q';
+
+  var chat = document.getElementById('chat');
+  var box = document.getElementById('chatMsgs');
+  var cin = document.getElementById('chatInput');
+  var topIn = document.getElementById('askInput');
+  if (!chat || !box || !cin || !topIn) return;
+  var busy = false;
+
+  function add(text, who){
+    var d = document.createElement('div');
+    d.className = 'msg ' + who;
+    d.textContent = text;
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+    return d;
+  }
+  function openChat(){
+    chat.classList.add('open');
+    if (!box.children.length) add('Halo! Ada yang ingin kamu tanyakan?', 'bot');
+    setTimeout(function(){ cin.focus(); }, 50);
+  }
+  function closeChat(){ chat.classList.remove('open'); }
+
+  function ask(q){
+    q = (q || '').trim();
+    if (!q || busy) return;
+    openChat();
+    add(q, 'me');
+    busy = true;
+    var wait = add('Sedang berpikir...', 'bot wait');
+    var url = API + (API.indexOf('?') > -1 ? '&' : '?') + PARAM + '=' + encodeURIComponent(q);
+
+    fetch(url)
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var out = t;
+        try {
+          var j = JSON.parse(t);
+          out = (typeof j === 'string') ? j :
+                (j.answer || j.jawaban || j.reply || j.text || j.result || j.message || JSON.stringify(j));
+        } catch(e) {}
+        if (/^\s*</.test(out)) out = 'Jawaban dari script bukan teks atau JSON. Cek fungsi doGet di Apps Script.';
+        wait.textContent = out;
+        wait.className = 'msg bot';
+      })
+      .catch(function(){
+        wait.textContent = 'Gagal terhubung ke AI. Coba lagi nanti.';
+        wait.className = 'msg bot';
+      })
+      .then(function(){
+        busy = false;
+        box.scrollTop = box.scrollHeight;
+      });
+  }
+
+  document.getElementById('askAi').addEventListener('click', openChat);
+  document.getElementById('askSend').addEventListener('click', function(){
+    var v = topIn.value; topIn.value = ''; ask(v);
+  });
+  topIn.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ var v = topIn.value; topIn.value = ''; ask(v); }
+  });
+  document.getElementById('chatSend').addEventListener('click', function(){
+    var v = cin.value; cin.value = ''; ask(v);
+  });
+  cin.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ var v = cin.value; cin.value = ''; ask(v); }
+  });
+  document.getElementById('chatClose').addEventListener('click', closeChat);
+  chat.addEventListener('click', function(e){ if (e.target === chat) closeChat(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeChat(); });
+})();
 </script>
 </body>
 </html>
