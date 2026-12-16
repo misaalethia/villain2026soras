@@ -111,6 +111,18 @@ body{position:relative}
   100%{transform:translate(22vw,15px) scale(1.05)}
 }
 .social{box-shadow:0 4px 14px rgba(16,19,31,.25)}
+  /* Favorit musik */
+.music-list li{display:flex;align-items:center;gap:6px}
+.music-list li .t{flex:1;cursor:pointer}
+.music-list li.empty{display:block;cursor:default;opacity:.7}
+.heart{border:0;background:none;color:var(--blue);font-size:18px;line-height:1;cursor:pointer}
+.heart.on{color:#e0245e}
+.music-list li.now .heart{color:#fff}
+.music-list li.now .heart.on{color:#ff8fb0}
+.music-ctrl .heart{width:40px;height:40px;border-radius:50%;background:rgba(43,63,168,.12);color:var(--blue);font-size:18px}
+.music-ctrl .heart.on{color:#e0245e}
+.music-mode{width:100%;margin:10px 0 0;border:1px solid rgba(43,63,168,.35);background:transparent;color:var(--navy);border-radius:999px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.music-mode.on{background:var(--blue);color:#fff}
   /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
@@ -349,8 +361,10 @@ body{position:relative}
       <button type="button" id="mPrev" aria-label="Sebelumnya">⏮</button>
       <button type="button" id="mPlay" aria-label="Putar">▶</button>
       <button type="button" id="mNext" aria-label="Berikutnya">⏭</button>
+      <button type="button" class="heart" id="mFav" aria-label="Tandai favorit">♡</button>
     </div>
     <input type="range" id="mBar" min="0" max="100" value="0">
+    <button type="button" class="music-mode" id="mMode">♡ Favorit saja: OFF</button>
     <ul class="music-list" id="musicList"></ul>
   </div>
 </div>
@@ -359,7 +373,7 @@ body{position:relative}
 <script>
 /* Pemutar musik */
 (function(){
-  var lagu = [
+ var lagu = [
     {judul:'Nod Krai', file:'Nodkrai .mp3'},
     {judul:'Tameless Territory', file:'tamelessterritory.mp3'},
     {judul:'I Really Want to Stay at Your House', file:'IRWTSAYH.mp3'},
@@ -376,31 +390,95 @@ body{position:relative}
   var list = document.getElementById('musicList');
   var bar = document.getElementById('mBar');
   var play = document.getElementById('mPlay');
+  var favBtn = document.getElementById('mFav');
+  var modeBtn = document.getElementById('mMode');
   if (!audio || !wrap || !lagu.length) return;
-  var cur = 0;
 
-  function mark(){
-    for (var n = 0; n < list.children.length; n++){
-      list.children[n].classList.toggle('now', n === cur);
+  var cur = 0, onlyFav = false, favs = {};
+
+  try {
+    favs = JSON.parse(localStorage.getItem('villainFav') || '{}') || {};
+    onlyFav = localStorage.getItem('villainOnlyFav') === '1';
+  } catch(e) {}
+
+  function save(){
+    try {
+      localStorage.setItem('villainFav', JSON.stringify(favs));
+      localStorage.setItem('villainOnlyFav', onlyFav ? '1' : '0');
+    } catch(e) {}
+  }
+  function isFav(k){ return !!favs[lagu[k].file]; }
+  function activeList(){
+    var a = [];
+    for (var k = 0; k < lagu.length; k++){
+      if (!onlyFav || isFav(k)) a.push(k);
     }
+    return a;
+  }
+  function step(dir){
+    var a = activeList();
+    if (!a.length) return -1;
+    var pos = a.indexOf(cur);
+    if (pos === -1) return a[0];
+    return a[(pos + dir + a.length) % a.length];
+  }
+
+  function render(){
+    list.innerHTML = '';
+    var shown = 0;
+    for (var k = 0; k < lagu.length; k++){
+      if (onlyFav && !isFav(k)) continue;
+      shown++;
+      (function(k){
+        var li = document.createElement('li');
+        if (k === cur) li.className = 'now';
+        var t = document.createElement('span');
+        t.className = 't';
+        t.textContent = (k + 1) + '. ' + lagu[k].judul;
+        var h = document.createElement('button');
+        h.type = 'button';
+        h.className = 'heart' + (isFav(k) ? ' on' : '');
+        h.textContent = isFav(k) ? '♥' : '♡';
+        h.setAttribute('aria-label', 'Favorit');
+        t.addEventListener('click', function(){ load(k); playNow(); });
+        h.addEventListener('click', function(e){ e.stopPropagation(); toggleFav(k); });
+        li.appendChild(t);
+        li.appendChild(h);
+        list.appendChild(li);
+      })(k);
+    }
+    if (!shown){
+      var e = document.createElement('li');
+      e.className = 'empty';
+      e.textContent = 'Belum ada favorit. Tandai ♡ dulu.';
+      list.appendChild(e);
+    }
+    modeBtn.classList.toggle('on', onlyFav);
+    modeBtn.textContent = onlyFav ? '♥ Favorit saja: ON' : '♡ Favorit saja: OFF';
+    favBtn.textContent = isFav(cur) ? '♥' : '♡';
+    favBtn.classList.toggle('on', isFav(cur));
+  }
+
+  function toggleFav(k){
+    var f = lagu[k].file;
+    if (favs[f]) delete favs[f]; else favs[f] = true;
+    save();
+    render();
   }
   function load(k){
     cur = k;
     audio.src = lagu[k].file;
     title.textContent = lagu[k].judul;
-    mark();
+    render();
   }
   function playNow(){
     var p = audio.play();
     if (p && p.catch) p.catch(function(){});
   }
-
-  lagu.forEach(function(l,k){
-    var li = document.createElement('li');
-    li.textContent = (k+1) + '. ' + l.judul;
-    li.addEventListener('click', function(){ load(k); playNow(); });
-    list.appendChild(li);
-  });
+  function go(dir){
+    var n = step(dir);
+    if (n > -1){ load(n); playNow(); }
+  }
 
   document.getElementById('musicToggle').addEventListener('click', function(){
     wrap.classList.toggle('open');
@@ -408,16 +486,18 @@ body{position:relative}
   play.addEventListener('click', function(){
     if (audio.paused) playNow(); else audio.pause();
   });
-  document.getElementById('mNext').addEventListener('click', function(){
-    load((cur + 1) % lagu.length); playNow();
-  });
-  document.getElementById('mPrev').addEventListener('click', function(){
-    load((cur - 1 + lagu.length) % lagu.length); playNow();
+  document.getElementById('mNext').addEventListener('click', function(){ go(1); });
+  document.getElementById('mPrev').addEventListener('click', function(){ go(-1); });
+  favBtn.addEventListener('click', function(){ toggleFav(cur); });
+  modeBtn.addEventListener('click', function(){
+    onlyFav = !onlyFav;
+    save();
+    render();
   });
 
   audio.addEventListener('play', function(){ play.textContent = '⏸'; });
   audio.addEventListener('pause', function(){ play.textContent = '▶'; });
-  audio.addEventListener('ended', function(){ load((cur + 1) % lagu.length); playNow(); });
+  audio.addEventListener('ended', function(){ go(1); });
   audio.addEventListener('timeupdate', function(){
     if (audio.duration) bar.value = (audio.currentTime / audio.duration) * 100;
   });
@@ -425,24 +505,25 @@ body{position:relative}
     if (audio.duration) audio.currentTime = (bar.value / 100) * audio.duration;
   });
 
-  load(0);
-    function tryAutoplay(){
+  function tryAutoplay(){
     var p = audio.play();
     if (p && p.catch){
       p.catch(function(){
         var evs = ['click','touchend','keydown'];
-        var go = function(){
+        var start = function(){
           playNow();
-          evs.forEach(function(ev){ document.removeEventListener(ev, go); });
+          evs.forEach(function(ev){ document.removeEventListener(ev, start); });
         };
-        evs.forEach(function(ev){ document.addEventListener(ev, go); });
+        evs.forEach(function(ev){ document.addEventListener(ev, start); });
       });
     }
   }
 
-  load(Math.floor(Math.random() * lagu.length));
+  var a = activeList();
+  load(a.length ? a[Math.floor(Math.random() * a.length)] : 0);
   tryAutoplay();
 })();
+</script>
 </script>
 </body>
 </html>
