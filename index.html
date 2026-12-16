@@ -591,12 +591,37 @@ body{position:relative}
     setTimeout(function(){ cin.focus(); }, 50);
   }
   function closeChat(){ chat.classList.remove('open'); }
+  /* Jawaban lokal (tanpa AI, hemat token) */
+  function jawabLokal(q){
+    var t = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
+    var aturan = [
+      { cocok: /^(halo|hallo|hai|hi|hello|p|permisi|assalamualaikum|selamat (pagi|siang|sore|malam))( kak| min| admin| bot| semua)?$/,
+        balas: 'Halo! Silakan tanya seputar info VILLAIN atau bahasan game. 😊' },
+
+      { cocok: /^((halo|hallo|hai|hi|hello|p) )?(namaku|nama saya|nama aku) siapa( ya| dong| sih)?$|^(aku|saya) siapa( ya| dong| sih)?$/,
+        balas: 'Aku belum tahu namamu, karena aku hanya menjawab dari data yang ada. Kamu bisa tanya hal lain seputar VILLAIN. 😊' },
+
+      { cocok: /^(kamu|anda) siapa( ya| sih)?$|^siapa (kamu|anda)( ya| sih)?$/,
+        balas: 'Aku asisten AI VILLAIN. Tanyakan apa saja seputar info dan bahasan game yang ada di panduan. 😊' },
+
+      { cocok: /^(terima kasih|makasih|thanks|thank you|thx|oke|ok|siap)( kak| min| ya)?$/,
+        balas: 'Sama-sama! 😊' }
+    ];
+
+    for (var i = 0; i < aturan.length; i++){
+      if (aturan[i].cocok.test(t)) return aturan[i].balas;
+    }
+    if (t.length < 3) return 'Tulis pertanyaannya sedikit lebih lengkap ya. 😊';
+    return null;
+  }
   function ask(q){
     q = (q || '').trim();
     if (!q || busy) return;
     openChat();
     add(q, 'me');
+    var lokal = jawabLokal(q);
+    if (lokal){ add(lokal, 'bot'); return; }
     busy = true;
     var wait = add('Sedang berpikir...', 'bot wait');
     var url = API + (API.indexOf('?') > -1 ? '&' : '?') + PARAM + '=' + encodeURIComponent(q);
