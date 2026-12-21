@@ -146,6 +146,10 @@ body{position:relative}
 .chat-in{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(43,63,168,.15);background:#fff}
 .chat-in input{flex:1;min-width:0;border:1px solid rgba(43,63,168,.3);border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;outline:0}
 .chat-in button{border:0;border-radius:999px;background:var(--blue);color:#fff;padding:0 18px;font-family:inherit;font-weight:600;cursor:pointer}
+  /* Tombol saran di chat */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chip:hover{background:var(--blue);color:#fff}
   /* Tampilan HP */
 @media(max-width:700px){
   .grid{grid-template-columns:repeat(2,1fr)}
@@ -565,9 +569,10 @@ body{position:relative}
 </div>
 
 <script>
+<script>
 /* AI chat */
 (function(){
-  var API = 'https://script.google.com/macros/s/AKfycbyqSUbGyIrQapRGywWim4nd_BRhVf1e7l1tFN5VvWImIFxskVY1qYFD9R0YxDsf4ZSpNQ/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbycD2dGuWGEoMbuCH6NpG2EH4HLwlBSeosIj0bHfcgzLHwGKFwHgOTcsjtaY52TCoeKUA/exec';
   var PARAM = 'q';
 
   var chat = document.getElementById('chat');
@@ -575,7 +580,11 @@ body{position:relative}
   var cin = document.getElementById('chatInput');
   var topIn = document.getElementById('askInput');
   if (!chat || !box || !cin || !topIn) return;
+
   var busy = false;
+  var pending = null;
+  var YA = /^(iya|ya|yap|yup|yoi|betul|benar|y|iy|yes)$/;
+  var TIDAK = /^(tidak|bukan|enggak|engga|nggak|ngga|gak|ga|no|n)$/;
 
   function add(text, who){
     var d = document.createElement('div');
@@ -591,37 +600,61 @@ body{position:relative}
     setTimeout(function(){ cin.focus(); }, 50);
   }
   function closeChat(){ chat.classList.remove('open'); }
-  /* Jawaban lokal (tanpa AI, hemat token) */
+
+  /* Jawaban lokal tanpa AI (hemat token) */
   function jawabLokal(q){
     var t = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-
     var aturan = [
       { cocok: /^(halo|hallo|hai|hi|hello|p|permisi|assalamualaikum|selamat (pagi|siang|sore|malam))( kak| min| admin| bot| semua)?$/,
         balas: 'Halo! Silakan tanya seputar info VILLAIN atau bahasan game. 😊' },
-
       { cocok: /^((halo|hallo|hai|hi|hello|p) )?(namaku|nama saya|nama aku) siapa( ya| dong| sih)?$|^(aku|saya) siapa( ya| dong| sih)?$/,
         balas: 'Aku belum tahu namamu, karena aku hanya menjawab dari data yang ada. Kamu bisa tanya hal lain seputar VILLAIN. 😊' },
-
       { cocok: /^(kamu|anda) siapa( ya| sih)?$|^siapa (kamu|anda)( ya| sih)?$/,
         balas: 'Aku asisten AI VILLAIN. Tanyakan apa saja seputar info dan bahasan game yang ada di panduan. 😊' },
-
       { cocok: /^(terima kasih|makasih|thanks|thank you|thx|oke|ok|siap)( kak| min| ya)?$/,
         balas: 'Sama-sama! 😊' }
     ];
-
     for (var i = 0; i < aturan.length; i++){
       if (aturan[i].cocok.test(t)) return aturan[i].balas;
     }
     if (t.length < 3) return 'Tulis pertanyaannya sedikit lebih lengkap ya. 😊';
     return null;
   }
-  function ask(q){
-    q = (q || '').trim();
-    if (!q || busy) return;
-    openChat();
-    add(q, 'me');
-    var lokal = jawabLokal(q);
-    if (lokal){ add(lokal, 'bot'); return; }
+
+  /* Tombol saran "Maksud kamu ...?" */
+  function tampilkanSaran(el, saran){
+    el.textContent = saran.length === 1 ? 'Maksud kamu "' + saran[0] + '"?' : 'Maksud kamu yang mana?';
+    el.className = 'msg bot';
+    var wrapc = document.createElement('div');
+    wrapc.className = 'chips';
+
+    saran.forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = s;
+      b.addEventListener('click', function(){ pilih(s); });
+      wrapc.appendChild(b);
+    });
+
+    if (saran.length === 1){
+      var no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'chip';
+      no.textContent = 'Bukan';
+      no.addEventListener('click', function(){
+        pending = null;
+        add('Bukan', 'me');
+        add('Oke, coba tulis pertanyaannya dengan kata lain ya. 😊', 'bot');
+      });
+      wrapc.appendChild(no);
+    }
+    el.appendChild(wrapc);
+    pending = saran;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function kirim(q){
     busy = true;
     var wait = add('Sedang berpikir...', 'bot wait');
     var url = API + (API.indexOf('?') > -1 ? '&' : '?') + PARAM + '=' + encodeURIComponent(q);
@@ -629,12 +662,16 @@ body{position:relative}
     fetch(url)
       .then(function(r){ return r.text(); })
       .then(function(t){
+        var j = null;
+        try { j = JSON.parse(t); } catch(e) {}
+
+        if (j && j.saran && j.saran.length){
+          tampilkanSaran(wait, j.saran);
+          return;
+        }
         var out = t;
-        try {
-          var j = JSON.parse(t);
-          out = (typeof j === 'string') ? j :
-                (j.answer || j.jawaban || j.reply || j.text || j.result || j.message || JSON.stringify(j));
-        } catch(e) {}
+        if (j) out = (typeof j === 'string') ? j :
+          (j.jawaban || j.answer || j.reply || j.text || j.result || j.message || JSON.stringify(j));
         if (/^\s*</.test(out)) out = 'Jawaban dari script bukan teks atau JSON. Cek fungsi doGet di Apps Script.';
         wait.textContent = out;
         wait.className = 'msg bot';
@@ -647,6 +684,44 @@ body{position:relative}
         busy = false;
         box.scrollTop = box.scrollHeight;
       });
+  }
+
+  function pilih(s){
+    if (busy) return;
+    pending = null;
+    add(s, 'me');
+    kirim(s);
+  }
+
+  function ask(q){
+    q = (q || '').trim();
+    if (!q || busy) return;
+    openChat();
+    add(q, 'me');
+
+    if (pending){
+      var t2 = q.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+      if (YA.test(t2)){
+        if (pending.length === 1){
+          var s = pending[0];
+          pending = null;
+          kirim(s);
+        } else {
+          add('Pilih salah satu dari tombol di atas ya. 😊', 'bot');
+        }
+        return;
+      }
+      if (TIDAK.test(t2)){
+        pending = null;
+        add('Oke, coba tulis pertanyaannya dengan kata lain ya. 😊', 'bot');
+        return;
+      }
+      pending = null;
+    }
+
+    var lokal = jawabLokal(q);
+    if (lokal){ add(lokal, 'bot'); return; }
+    kirim(q);
   }
 
   document.getElementById('askAi').addEventListener('click', openChat);
@@ -666,6 +741,7 @@ body{position:relative}
   chat.addEventListener('click', function(e){ if (e.target === chat) closeChat(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeChat(); });
 })();
+</script>
 </script>
 </body>
 </html>
